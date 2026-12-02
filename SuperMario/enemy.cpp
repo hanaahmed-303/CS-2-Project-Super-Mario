@@ -48,3 +48,9 @@ bool Enemy::touchedFromSide(const Character *mario)
     Q_UNUSED(mario);
     return false;       // by default, touching an enemy from the side hurts Mario
 }
+
+void Enemy::speedUp(double factor)
+{
+    patrolSpeed *= factor;
+    velocityX = patrolSpeed * direction;
+}
