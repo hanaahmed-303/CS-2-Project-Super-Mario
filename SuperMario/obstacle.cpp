@@ -81,3 +81,25 @@ void MovingPlatform::update()
     if (nextX == startX || nextX == endX)
         speed = -speed;
 }
+
+Lift::Lift(double x, double y, bool goingUp, double levelHeight)
+    : MovingObstacle(x, y, QStringLiteral(":/images/platform.png")),
+      speed(goingUp ? -1.5 : 1.5),
+      levelHeight(levelHeight)
+{
+}
+
+void Lift::update()
+{
+    setY(y() + speed);
+    displacement = QPointF(0, speed);       // Mario standing on it moves with it
+
+    // Wrap around: out at the bottom -> back in at the top, and the other way
+    if (speed > 0 && y() > levelHeight) {
+        setY(-pixmap().height());
+        displacement = QPointF(0, 0);       // a jump, not a move: don't carry Mario
+    } else if (speed < 0 && y() < -pixmap().height()) {
+        setY(levelHeight);
+        displacement = QPointF(0, 0);
+    }
+}
