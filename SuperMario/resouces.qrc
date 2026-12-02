@@ -25,6 +25,7 @@
         <file>images/platform.png</file>
         <file>images/spike.png</file>
         <file>levels/level1.txt</file>
+        <file>levels/level2.txt</file>
         <file>images/goomba.png</file>
         <file>images/goomba_walk2.png</file>
         <file>images/goomba_flat.png</file>
