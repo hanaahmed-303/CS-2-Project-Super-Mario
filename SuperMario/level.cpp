@@ -125,6 +125,22 @@ bool Level::loadFromFile(const QString &path, QString *error)
                 scenery.append({QStringLiteral(":/images/castle.png"), QPointF(x, y + TILE_SIZE)});
                 newCastleDoorX = x + 80;        // the door is in the middle of the castle
                 break;
+            case 'K':   // big castle (end of World 1-3), 9 tiles wide
+                scenery.append({QStringLiteral(":/images/castle_big.png"), QPointF(x, y + TILE_SIZE)});
+                newCastleDoorX = x + 144;       // the middle door
+                break;
+            case '|':   // tree trunk: scenery under a treetop
+                scenery.append({QStringLiteral(":/images/tree_trunk.png"), QPointF(x, y + TILE_SIZE)});
+                break;
+            case '(':   // treetop: left edge, middle, right edge
+                obstacle = new Treetop(x, y, Treetop::Part::Left);
+                break;
+            case '~':
+                obstacle = new Treetop(x, y, Treetop::Part::Middle);
+                break;
+            case ')':
+                obstacle = new Treetop(x, y, Treetop::Part::Right);
+                break;
             case 'Q':
                 obstacle = new QuestionBlock(x, y);
                 break;
