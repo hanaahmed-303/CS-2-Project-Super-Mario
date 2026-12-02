@@ -145,6 +145,11 @@ bool Level::loadFromFile(const QString &path, QString *error)
             case 'M':
                 obstacle = new MovingPlatform(x, y);
                 break;
+            case 'v':   // lift going down
+            case '^':   // lift going up
+                obstacle = new Lift(x, y, rows[row][column] == '^',
+                                    rows.size() * TILE_SIZE);
+                break;
             case 'C': {
                 auto *coin = new Coin(x, y);
                 coin->setParentItem(newRoot.get());

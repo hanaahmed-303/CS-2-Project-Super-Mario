@@ -59,6 +59,7 @@ public:
     static const int FRAME_MS      = 16;
     static const int MAX_LEVELS = 3;
     static const int INTRO_MS = 2500;   // how long WORLD 1-1 stays on screen
+    static constexpr int LEVEL_TIME[MAX_LEVELS] = {400, 400, 300};   // starting TIME of each level, like the original
 
     ~Game();
 

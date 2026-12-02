@@ -93,4 +93,21 @@ private:
     QPointF displacement;
 };
 
+// Lift: an orange platform that keeps moving up or down (World 1-2).
+// When it leaves the level at the bottom it comes back from the top
+// (and the other way round), like in the original game.
+class Lift : public MovingObstacle
+{
+public:
+    // goingUp: direction; levelHeight: where it wraps around
+    Lift(double x, double y, bool goingUp, double levelHeight);
+    void update() override;
+    QPointF getDisplacement() const override { return displacement; }
+
+private:
+    double speed;               // pixels per frame (negative = up)
+    double levelHeight;
+    QPointF displacement;
+};
+
 #endif
