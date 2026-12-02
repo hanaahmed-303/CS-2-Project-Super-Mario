@@ -23,6 +23,7 @@ public:
     void patrol();
     void setPatrolRange(double start, double end);
     void reverseDirection();
+    void speedUp(double factor);                // harder levels: faster enemies
     int getContactDamage() const;
 };
 

@@ -60,6 +60,7 @@ public:
     static const int MAX_LEVELS = 3;
     static const int INTRO_MS = 2500;   // how long WORLD 1-1 stays on screen
     static constexpr int LEVEL_TIME[MAX_LEVELS] = {400, 400, 300};   // starting TIME of each level, like the original
+    static constexpr double ENEMY_SPEED[MAX_LEVELS] = {1.0, 1.2, 1.4}; // enemies get faster: increasing difficulty
 
     ~Game();
 

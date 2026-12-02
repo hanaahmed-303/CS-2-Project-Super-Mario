@@ -103,3 +103,18 @@ void Lift::update()
         displacement = QPointF(0, 0);
     }
 }
+
+// Picks the picture for each piece of the treetop
+static QString treetopImage(Treetop::Part part)
+{
+    switch (part) {
+    case Treetop::Part::Left:  return QStringLiteral(":/images/treetop_left.png");
+    case Treetop::Part::Right: return QStringLiteral(":/images/treetop_right.png");
+    default:                   return QStringLiteral(":/images/treetop_middle.png");
+    }
+}
+
+Treetop::Treetop(double x, double y, Part part)
+    : StaticObstacle(x, y, treetopImage(part))
+{
+}

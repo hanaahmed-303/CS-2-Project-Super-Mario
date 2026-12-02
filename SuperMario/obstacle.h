@@ -110,4 +110,16 @@ private:
     QPointF displacement;
 };
 
+// Treetop: the green top of a tree you can stand on (World 1-3).
+// A treetop is made of a left edge, middle pieces and a right edge;
+// the brown trunk underneath is only scenery (painted by Background).
+class Treetop : public StaticObstacle
+{
+public:
+    enum class Part { Left, Middle, Right };
+
+    Treetop(double x, double y, Part part);
+    bool isHazard() const override { return false; }
+};
+
 #endif

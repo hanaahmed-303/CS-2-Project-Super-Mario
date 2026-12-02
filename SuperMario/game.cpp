@@ -525,6 +525,10 @@ void Game::spawnEnemies()
         scene->addItem(koopa);
         enemies.append(koopa);
     }
+
+    // Increasing difficulty: the higher the level, the faster every enemy walks
+    for (Enemy *enemy : std::as_const(enemies))
+        enemy->speedUp(ENEMY_SPEED[levelNumber - 1]);
 }
 
 void Game::clearEnemies()
