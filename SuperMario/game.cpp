@@ -498,7 +498,7 @@ bool Game::loadLevel(int n)
     camera->reset();
 
     spawnEnemies();
-    timer->reset(400);          // every level (and every retry) starts with TIME 400
+    timer->reset(LEVEL_TIME[n - 1]);   // every level (and every retry) starts with its own TIME
     return true;                                       // ← new
 }
 
