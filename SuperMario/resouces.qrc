@@ -28,6 +28,12 @@
         <file>images/goomba.png</file>
         <file>images/goomba_walk2.png</file>
         <file>images/goomba_flat.png</file>
+        <file>images/goomba_underground.png</file>
+        <file>images/goomba_walk2_underground.png</file>
+        <file>images/goomba_flat_underground.png</file>
+        <file>images/brick_underground.png</file>
+        <file>images/ground_underground.png</file>
+        <file>images/hard_block_underground.png</file>
         <file>images/koopa.png</file>
         <file>images/koopa_walk2.png</file>
         <file>images/koopa_shell.png</file>
