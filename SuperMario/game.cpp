@@ -505,8 +505,16 @@ bool Game::loadLevel(int n)
 void Game::spawnEnemies()
 {
     for (const QPointF &pos : level->getEnemySpawns()) {
-        Goomba *goomba = new Goomba(pos.x(), pos.y(), ":/images/goomba.png");
+        Goomba *goomba = new Goomba(pos.x(), pos.y());
         goomba->setZValue(5);          // above blocks, below Mario (10)
+        scene->addItem(goomba);
+        enemies.append(goomba);
+    }
+
+    // 'g' in the map: blue Goombas (underground)
+    for (const QPointF &pos : level->getBlueGoombaSpawns()) {
+        Goomba *goomba = new Goomba(pos.x(), pos.y(), true);
+        goomba->setZValue(5);
         scene->addItem(goomba);
         enemies.append(goomba);
     }

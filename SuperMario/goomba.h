@@ -13,7 +13,7 @@ private:
     int animationCounter = 0;
 
 public:
-    Goomba(double x, double y, const QString &imagePath);
+    Goomba(double x, double y, bool blue = false);   // blue = underground Goomba
 
     void update() override;
     void stomp() override;

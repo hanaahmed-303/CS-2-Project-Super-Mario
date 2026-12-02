@@ -27,14 +27,16 @@ public:
 class Ground : public StaticObstacle
 {
 public:
-    Ground(double x, double y);
+    // imagePath: brown by default, blue underground (map letter '=')
+    Ground(double x, double y, const QString &imagePath = QStringLiteral(":/images/ground.png"));
     bool isHazard() const override { return false; }
 };
 
 class Brick : public StaticObstacle
 {
 public:
-    Brick(double x, double y);
+    // imagePath: brown by default, blue underground wall/ceiling (map letter 'W')
+    Brick(double x, double y, const QString &imagePath = QStringLiteral(":/images/brick.png"));
     bool isHazard() const override { return false; }
     void bump();        // small Mario hits it: it bounces but doesn't break
 };
@@ -66,7 +68,8 @@ private:
 class HardBlock : public StaticObstacle
 {
 public:
-    HardBlock(double x, double y);      // staircase block, can't be broken
+    // staircase block, can't be broken; blue underground (map letter 'h')
+    HardBlock(double x, double y, const QString &imagePath = QStringLiteral(":/images/hard_block.png"));
     bool isHazard() const override { return false; }
 };
 

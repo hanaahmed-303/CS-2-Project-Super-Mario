@@ -1,8 +1,9 @@
 #include "goomba.h"
 #include <QTimer>
 
-Goomba::Goomba(double x, double y, const QString &imagePath)
-    : Enemy(x, y, imagePath)
+Goomba::Goomba(double x, double y, bool blue)
+    : Enemy(x, y, blue ? QStringLiteral(":/images/goomba_underground.png")
+                       : QStringLiteral(":/images/goomba.png"))
 {
     patrolSpeed = 1.5;
     health = 20;
@@ -12,9 +13,16 @@ Goomba::Goomba(double x, double y, const QString &imagePath)
     // Like the original game: walk until hitting something, no fixed patrol area
     setPatrolRange(-1e9, 1e9);
 
-    walkFrame1 = QPixmap(imagePath);
-    walkFrame2 = QPixmap(":/images/goomba_walk2.png");
-    flatFrame  = QPixmap(":/images/goomba_flat.png");
+    // Same Goomba, different colours underground
+    if (blue) {
+        walkFrame1 = QPixmap(":/images/goomba_underground.png");
+        walkFrame2 = QPixmap(":/images/goomba_walk2_underground.png");
+        flatFrame  = QPixmap(":/images/goomba_flat_underground.png");
+    } else {
+        walkFrame1 = QPixmap(":/images/goomba.png");
+        walkFrame2 = QPixmap(":/images/goomba_walk2.png");
+        flatFrame  = QPixmap(":/images/goomba_flat.png");
+    }
 }
 
 void Goomba::update()

@@ -36,11 +36,26 @@ bool Level::loadFromFile(const QString &path, QString *error)
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return fail(QStringLiteral("%1: %2").arg(path, file.errorString()));
 
+    // Optional header lines at the top of the map, starting with '@':
+    //   @background black   -> black background (underground, World 1-2)
+    //   @sky 160            -> from column 160 on, blue sky again (outside)
     QTextStream input(&file);
     QStringList rows;
     int columns = 0;
+    QColor backgroundColor(92, 148, 252);       // sky blue by default
+    int skyColumn = -1;
     while (!input.atEnd()) {
         const QString row = input.readLine();
+        if (row.startsWith('@')) {
+            const QStringList words = row.mid(1).split(' ', Qt::SkipEmptyParts);
+            if (words.size() == 2 && words[0] == "background" && words[1] == "black")
+                backgroundColor = Qt::black;
+            else if (words.size() == 2 && words[0] == "sky")
+                skyColumn = words[1].toInt();
+            else
+                return fail(QStringLiteral("Unknown header line: %1").arg(row));
+            continue;
+        }
         columns = std::max(columns, static_cast<int>(row.size()));
         rows.append(row);
     }
@@ -53,6 +68,7 @@ bool Level::loadFromFile(const QString &path, QString *error)
     QList<Collectible *> newCollectibles;
     QList<QPointF> newEnemySpawns;
     QList<QPointF> newKoopaSpawns;
+    QList<QPointF> newBlueGoombaSpawns;
     QList<SceneryItem> scenery;
     double newCastleDoorX = -1;
     Flag *newFlag = nullptr;
@@ -74,6 +90,16 @@ bool Level::loadFromFile(const QString &path, QString *error)
                 break;
             case 'B':
                 obstacle = new Brick(x, y);
+                break;
+            // Underground (blue) versions of the ground, bricks and stair blocks
+            case '=':
+                obstacle = new Ground(x, y, QStringLiteral(":/images/ground_underground.png"));
+                break;
+            case 'W':
+                obstacle = new Brick(x, y, QStringLiteral(":/images/brick_underground.png"));
+                break;
+            case 'h':
+                obstacle = new HardBlock(x, y, QStringLiteral(":/images/hard_block_underground.png"));
                 break;
             case 'H':
                 obstacle = new HardBlock(x, y);
@@ -128,6 +154,9 @@ bool Level::loadFromFile(const QString &path, QString *error)
             case 'G':
                 newEnemySpawns.append(QPointF(x, y));
                 break;
+            case 'g':   // blue (underground) Goomba
+                newBlueGoombaSpawns.append(QPointF(x, y));
+                break;
             case 'T':   // Koopa Troopa
                 newKoopaSpawns.append(QPointF(x, y));
                 break;
@@ -159,7 +188,8 @@ bool Level::loadFromFile(const QString &path, QString *error)
         return fail(QStringLiteral("The map needs one player spawn (A) and one flag (F)."));
 
     const QSize size(columns * TILE_SIZE, rows.size() * TILE_SIZE);
-    new Background(size, scenery, newRoot.get());
+    new Background(size, scenery, backgroundColor,
+                   skyColumn >= 0 ? skyColumn * TILE_SIZE : -1, newRoot.get());
 
     delete root.data();
     root = newRoot.release();
@@ -169,6 +199,7 @@ bool Level::loadFromFile(const QString &path, QString *error)
     playerSpawn = newSpawn;
     enemySpawns = std::move(newEnemySpawns);
     koopaSpawns = std::move(newKoopaSpawns);
+    blueGoombaSpawns = std::move(newBlueGoombaSpawns);
     obstacles = std::move(newObstacles);
     collectibles = std::move(newCollectibles);
     flag = newFlag;
