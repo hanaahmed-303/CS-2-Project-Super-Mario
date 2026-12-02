@@ -4,13 +4,13 @@
 #include <QPixmap>
 #include <QTimer>
 
-Ground::Ground(double x, double y)
-    : StaticObstacle(x, y, QStringLiteral(":/images/ground.png"))
+Ground::Ground(double x, double y, const QString &imagePath)
+    : StaticObstacle(x, y, imagePath)
 {
 }
 
-Brick::Brick(double x, double y)
-    : StaticObstacle(x, y, QStringLiteral(":/images/brick.png"))
+Brick::Brick(double x, double y, const QString &imagePath)
+    : StaticObstacle(x, y, imagePath)
 {
 }
 
@@ -56,8 +56,8 @@ bool QuestionBlock::hit()
     return true;
 }
 
-HardBlock::HardBlock(double x, double y)
-    : StaticObstacle(x, y, QStringLiteral(":/images/hard_block.png"))
+HardBlock::HardBlock(double x, double y, const QString &imagePath)
+    : StaticObstacle(x, y, imagePath)
 {
 }
 
