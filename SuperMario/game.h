@@ -66,9 +66,9 @@ public:
     static const int INTRO_MS = 2500;   // how long WORLD 1-1 stays on screen
     // Difficulty of each level (level 1, 2, 3): every number gets harder
     static constexpr int    LEVEL_TIME[MAX_LEVELS]     = {400, 350, 300};  // starting TIME
-    static constexpr double ENEMY_SPEED[MAX_LEVELS]    = {1.0, 1.5, 2.0};  // enemies walk faster
-    static constexpr int    ENEMY_DAMAGE[MAX_LEVELS]   = {20, 30, 50};     // health lost per hit (5, 4, 2 hits)
-    static constexpr double PLATFORM_SPEED[MAX_LEVELS] = {2.0, 2.0, 3.0};  // moving platforms
+    static constexpr double ENEMY_SPEED[MAX_LEVELS]    = {1.0, 1.3, 1.6};  // enemies walk faster
+    static constexpr int    ENEMY_DAMAGE[MAX_LEVELS]   = {20, 30, 35};     // health lost per hit (5, 4, 3 hits)
+    static constexpr double PLATFORM_SPEED[MAX_LEVELS] = {2.0, 2.0, 2.5};  // moving platforms
 
     ~Game();
 
