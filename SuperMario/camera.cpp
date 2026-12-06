@@ -54,3 +54,10 @@ void Camera::clampToLevel()
     if (left > maxLeft) left = maxLeft;
     if (left < 0)       left = 0;
 }
+
+void Camera::jumpTo(double x)
+{
+    left = x - view->width() / 3.0;     // Mario a third of the way into the screen
+    clampToLevel();
+    apply();
+}

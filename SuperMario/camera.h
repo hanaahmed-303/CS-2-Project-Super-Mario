@@ -13,6 +13,7 @@ public:
     void setLevelWidth(int width);
     void follow(QGraphicsItem *target);
     void reset();
+    void jumpTo(double x);          // pipe travel: show the place where Mario comes out
     double getLeft() const;
 
 private:
