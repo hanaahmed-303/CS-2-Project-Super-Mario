@@ -165,6 +165,14 @@ void Game::gameLoop()
             continue;
         }
 
+        // Starman: every enemy Mario touches is knocked out
+        if (player->isInvincible() && player->getBounds().intersects(enemy->getBounds())) {
+            enemy->vanish();
+            addPoints(200, enemy->pos() + QPointF(0, -16));
+            sound->play("kick");
+            continue;
+        }
+
         // Koopa: was it a still shell before Mario touched it? (then touching = kick)
         Koopa *koopa = dynamic_cast<Koopa *>(enemy);
         bool wasSliding = koopa && koopa->isSlidingShell();
@@ -771,6 +779,10 @@ void Game::hitBlockAbove()
                 // A Fire Flower rises out of the block
                 FireFlower *flower = new FireFlower(block->x(), block->y() + 8);
                 level->addCollectible(flower);
+                sound->play("powerup_appears");
+            } else if (block->getContent() == QuestionBlock::Content::Starman) {
+                // A Starman bounces out of the block
+                level->addCollectible(new Starman(block->x(), block->y() + 8));
                 sound->play("powerup_appears");
             } else if (block->getContent() == QuestionBlock::Content::Mushroom) {
                 // A Super Mushroom rises out of the block (block bounced up 8 px)
