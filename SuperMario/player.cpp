@@ -231,10 +231,10 @@ void Player::shrink()
 
 bool Player::becomeFire()
 {
-    if (shape == PlayerShape::SMALL)
-        return grow();                  // small Mario first becomes big
     if (shape == PlayerShape::FIRE)
         return false;
+    if (shape == PlayerShape::SMALL)
+        grow();                         // small Mario grows first (feet stay on the ground)
 
     shape = PlayerShape::FIRE;          // same size as Big Mario, new colours
     showFrame(frames().stand);

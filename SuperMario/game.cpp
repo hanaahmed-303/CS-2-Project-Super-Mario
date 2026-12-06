@@ -244,6 +244,29 @@ void Game::gameLoop()
         }
     }
 
+    // Two power-ups sliding into each other both turn around (like Goombas),
+    // so two mushrooms never end up on top of each other
+    const QList<Collectible *> &items = level->getCollectibles();
+    for (int i = 0; i < items.size(); ++i) {
+        PowerUp *a = dynamic_cast<PowerUp *>(items[i]);
+        if (!a || a->isCollected() || !a->isVisible() || a->isEmerging())
+            continue;
+        for (int j = i + 1; j < items.size(); ++j) {
+            PowerUp *b = dynamic_cast<PowerUp *>(items[j]);
+            if (!b || b->isCollected() || !b->isVisible() || b->isEmerging())
+                continue;
+            if (!a->getBounds().intersects(b->getBounds()))
+                continue;
+            bool aIsLeft = a->x() < b->x();
+            bool approaching = (aIsLeft && a->getVelocityX() > b->getVelocityX()) ||
+                               (!aIsLeft && a->getVelocityX() < b->getVelocityX());
+            if (approaching) {
+                a->reverseDirection();
+                b->reverseDirection();
+            }
+        }
+    }
+
     // Big Mario was hit and shrank this frame
     if (shapeBefore != PlayerShape::SMALL && player->getShape() == PlayerShape::SMALL)
         sound->play("powerdown");
@@ -744,14 +767,12 @@ void Game::hitBlockAbove()
         Brick *brick = dynamic_cast<Brick *>(obstacle);
 
         if (block && block->hit()) {
-            bool small = player->getShape() == PlayerShape::SMALL;
-            if (block->getContent() == QuestionBlock::Content::FireFlower && !small) {
-                // Big Mario: a Fire Flower comes out
+            if (block->getContent() == QuestionBlock::Content::FireFlower) {
+                // A Fire Flower rises out of the block
                 FireFlower *flower = new FireFlower(block->x(), block->y() + 8);
                 level->addCollectible(flower);
                 sound->play("powerup_appears");
-            } else if (block->getContent() != QuestionBlock::Content::Coin) {
-                // Mushroom block, or a Fire Flower block while Mario is small (like the original)
+            } else if (block->getContent() == QuestionBlock::Content::Mushroom) {
                 // A Super Mushroom rises out of the block (block bounced up 8 px)
                 Mushroom *mushroom = new Mushroom(block->x(), block->y() + 8);
                 level->addCollectible(mushroom);

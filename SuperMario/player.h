@@ -70,7 +70,7 @@ public:
 
     PlayerShape getShape() const;
     bool isFacingRight() const { return facingRight; }
-    bool becomeFire();              // Fire Flower: SMALL -> BIG, BIG -> FIRE
+    bool becomeFire();              // Fire Flower: SMALL or BIG -> FIRE
     void resetShape();              // a new life starts SMALL
     bool grow();                    // Super Mushroom: SMALL -> BIG (false if already big)
     void shrink();                  // hit while BIG: BIG -> SMALL

@@ -147,7 +147,7 @@ bool Level::loadFromFile(const QString &path, QString *error)
             case 'U':   // ? block with a Super Mushroom inside
                 obstacle = new QuestionBlock(x, y, QuestionBlock::Content::Mushroom);
                 break;
-            case 'f':   // ? block with a Fire Flower (a mushroom if Mario is small)
+            case 'f':   // ? block with a Fire Flower
                 obstacle = new QuestionBlock(x, y, QuestionBlock::Content::FireFlower);
                 break;
             case 'P': {
