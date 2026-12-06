@@ -25,6 +25,7 @@ protected:
     double velocityX = 2.0;
     double velocityY = 0;
     int emergeFrames = 32;          // rises 1 px per frame for 32 frames (one tile)
+    double bounceSpeed = 0;         // speed up after landing (0 = no bounce; the Starman bounces)
 
 private:
     static bool isSolid(Obstacle *obstacle);
@@ -51,6 +52,24 @@ public:
 
 private:
     int points() const override { return 1000; }
+};
+
+// The Starman: about 10 seconds of invincibility.
+// It bounces around instead of sliding, and twinkles (2 pictures).
+class Starman : public PowerUp
+{
+public:
+    Starman(double x, double y);
+    void applyTo(Player *player) override;
+
+protected:
+    void timerEvent(QTimerEvent *event) override;   // twinkle
+
+private:
+    int points() const override { return 1000; }
+    QPixmap frame1;
+    QPixmap frame2;
+    bool showingFirst = true;
 };
 
 #endif // POWERUP_H
