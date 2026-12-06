@@ -9,7 +9,7 @@ Game::Game(QWidget *parent) : QGraphicsView(parent)
     scene->setSceneRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
     setScene(scene);
 
-    levelNumber = 2;
+    levelNumber = 1;
 
     // HUD: score, health bar, lives, level (always on screen)
     hud = new HUD(scene);
