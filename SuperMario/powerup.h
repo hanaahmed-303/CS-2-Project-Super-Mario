@@ -71,5 +71,13 @@ private:
     QPixmap frame2;
     bool showingFirst = true;
 };
+class OneUpMushroom : public PowerUp
+{
+public:
+    OneUpMushroom(double x, double y);
+    void applyTo(Player *player) override;
 
+private:
+    int points() const override { return 0; }
+};
 #endif // POWERUP_H
