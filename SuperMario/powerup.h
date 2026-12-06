@@ -16,6 +16,8 @@ public:
     // Called every frame by Game: rise out of the block, then slide and fall
     void move(const QList<Obstacle *> &obstacles, double levelBottom);
     bool isEmerging() const { return emergeFrames > 0; }
+    double getVelocityX() const { return velocityX; }
+    void reverseDirection() { velocityX = -velocityX; }
 
     virtual void applyTo(Player *player) = 0;   // what it does to Mario
 
@@ -39,7 +41,7 @@ private:
     int points() const override { return 1000; }
 };
 
-// The Fire Flower: Big Mario becomes Fire Mario (small Mario becomes big).
+// The Fire Flower: Mario becomes Fire Mario (he can throw fireballs).
 // It comes out of a ? block like the mushroom but does not slide away.
 class FireFlower : public PowerUp
 {
