@@ -7,6 +7,7 @@ SoundManager::SoundManager(QObject *parent)
     // Short sound effects (WAV files), loaded once
     addEffect("jump",     "qrc:/sounds/jump.wav");
     addEffect("coin",     "qrc:/sounds/coin.wav");
+    addEffect("pipe",     "qrc:/sounds/pipe.wav");
     addEffect("fireball", "qrc:/sounds/fireball.wav");
     addEffect("stomp",    "qrc:/sounds/stomp.wav");
     addEffect("kick",     "qrc:/sounds/kick.wav");
