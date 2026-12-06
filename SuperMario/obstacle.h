@@ -85,6 +85,7 @@ class MovingPlatform : public MovingObstacle
 public:
     MovingPlatform(double x, double y);
     void update() override;
+    void setSpeed(double newSpeed) { speed = newSpeed; }    // harder levels: faster platforms
     QPointF getDisplacement() const override { return displacement; }
 
 private:

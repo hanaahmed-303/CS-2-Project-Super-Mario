@@ -25,6 +25,7 @@ public:
     void reverseDirection();
     void speedUp(double factor);                // harder levels: faster enemies
     int getContactDamage() const;
+    void setContactDamage(int damage);          // harder levels: enemies hurt more
 };
 
 #endif
