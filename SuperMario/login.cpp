@@ -1,3 +1,4 @@
+#include "leaderboard.h"
 #include "login.h"
 
 #include <QVBoxLayout>
@@ -51,6 +52,16 @@ Login::Login(QWidget *parent)
 
     connect(loginButton, &QPushButton::clicked, this, &Login::onLogin);
     connect(createButton, &QPushButton::clicked, this, &Login::onCreateAccount);
+
+    QPushButton *leaderboardButton =
+        new QPushButton("HIGH SCORES", this);
+
+    layout->addWidget(leaderboardButton);
+
+    connect(leaderboardButton, &QPushButton::clicked,
+            this, [this]() {
+                Leaderboard::show(this);
+            });
 }
 
 bool Login::readFields(QString &name, QString &pass)

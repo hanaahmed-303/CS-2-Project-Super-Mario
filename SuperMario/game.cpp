@@ -1,3 +1,4 @@
+#include "leaderboard.h"
 #include "game.h"
 #include <algorithm>
 #include <utility>
@@ -5,6 +6,8 @@
 
 Game::Game(const QString &playerName, QWidget *parent) : QGraphicsView(parent)
 {
+    leaderboardPlayerName = playerName;
+
     state = GameState::START_SCREEN;
     scene = new QGraphicsScene(this);
     scene->setSceneRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -508,6 +511,8 @@ void Game::restartLevel()
 
 void Game::gameOver()
 {
+    Leaderboard::saveScore(leaderboardPlayerName, hud->getScore()->getScore());
+
     state = GameState::GAME_OVER;      // freezes the game loop
 
     // Show the final numbers (the loop is frozen, so refresh once here)
@@ -756,6 +761,8 @@ void Game::nextLevel()
 
 void Game::winGame()
 {
+    Leaderboard::saveScore(leaderboardPlayerName, hud->getScore()->getScore());
+
     sound->stopMusic();
     state = GameState::VICTORY;
     message->showMessage("CONGRATULATIONS!\nYou finished the game\nScore: "
