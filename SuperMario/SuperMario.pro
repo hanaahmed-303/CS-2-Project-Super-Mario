@@ -22,6 +22,7 @@ SOURCES += \
     goomba.cpp \
     healthbar.cpp \
     hud.cpp \
+    paratroopa.cpp \
     piranhaplant.cpp \
     login.cpp \
     fireball.cpp \
@@ -54,6 +55,7 @@ HEADERS += \
     goomba.h \
     healthbar.h \
     hud.h \
+    paratroopa.h \
     piranhaplant.h \
     login.h \
     fireball.h \
