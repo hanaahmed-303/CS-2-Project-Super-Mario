@@ -542,6 +542,12 @@ bool Game::loadLevel(int n)
 
     spawnEnemies();
     timer->reset(LEVEL_TIME[n - 1]);   // every level (and every retry) starts with its own TIME
+
+    // Moving platforms are faster in harder levels
+    for (Obstacle *obstacle : level->getObstacles()) {
+        if (MovingPlatform *platform = dynamic_cast<MovingPlatform *>(obstacle))
+            platform->setSpeed(PLATFORM_SPEED[n - 1]);
+    }
     return true;                                       // ← new
 }
 
@@ -569,9 +575,11 @@ void Game::spawnEnemies()
         enemies.append(koopa);
     }
 
-    // Increasing difficulty: the higher the level, the faster every enemy walks
-    for (Enemy *enemy : std::as_const(enemies))
+    // Increasing difficulty: the higher the level, the faster and stronger every enemy
+    for (Enemy *enemy : std::as_const(enemies)) {
         enemy->speedUp(ENEMY_SPEED[levelNumber - 1]);
+        enemy->setContactDamage(ENEMY_DAMAGE[levelNumber - 1]);
+    }
 }
 
 void Game::clearEnemies()
