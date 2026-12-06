@@ -52,7 +52,7 @@ public:
 class QuestionBlock : public StaticObstacle
 {
 public:
-    enum class Content { Coin, Mushroom, FireFlower };   // what comes out when hit
+    enum class Content { Coin, Mushroom, FireFlower, Starman };   // what comes out when hit
 
     QuestionBlock(double x, double y, Content content = Content::Coin);
     bool isHazard() const override { return false; }

@@ -1,3 +1,4 @@
+#include <QTimerEvent>
 #include "powerup.h"
 #include <algorithm>
 
@@ -64,11 +65,12 @@ void PowerUp::move(const QList<Obstacle *> &obstacles, double levelBottom)
         if (!feet.intersects(block))
             continue;
 
-        if (velocityY > 0)
+        bool landed = velocityY > 0;
+        if (landed)
             moveBy(0, block.top() - getBounds().bottom());   // land exactly on top
         else
             moveBy(0, block.bottom() - getBounds().top());   // bump from below
-        velocityY = 0;
+        velocityY = landed ? bounceSpeed : 0;                // the Starman jumps again
         break;
     }
 
@@ -96,4 +98,26 @@ FireFlower::FireFlower(double x, double y)
 void FireFlower::applyTo(Player *player)
 {
     player->becomeFire();
+}
+
+Starman::Starman(double x, double y)
+    : PowerUp(x, y, QStringLiteral(":/images/star.png"))
+{
+    velocityX = 2.5;
+    bounceSpeed = -9;           // bounces like in the original
+    frame1 = QPixmap(QStringLiteral(":/images/star.png"));
+    frame2 = QPixmap(QStringLiteral(":/images/star2.png"));
+    startTimer(100);            // twinkle 10 times a second
+}
+
+void Starman::timerEvent(QTimerEvent *event)
+{
+    Q_UNUSED(event);
+    showingFirst = !showingFirst;
+    setPixmap(showingFirst ? frame1 : frame2);
+}
+
+void Starman::applyTo(Player *player)
+{
+    player->startStar();
 }
