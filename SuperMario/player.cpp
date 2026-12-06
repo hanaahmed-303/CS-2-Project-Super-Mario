@@ -30,12 +30,27 @@ Player::Player(double x, double y, const QString &imagePath)
                          QPixmap(":/images/mario_fire_walk3.png") };
 
     deadFrame = QPixmap(":/images/mario_dead.png");
+
+    // Starman flashing: a colour filter on Mario, off until he takes a star
+    starEffect = new QGraphicsColorizeEffect();
+    starEffect->setStrength(0.7);
+    starEffect->setEnabled(false);
+    setGraphicsEffect(starEffect);      // Mario owns the effect
 }
 
 void Player::update()
 {
     if (damageCooldown > 0)
         damageCooldown--;
+
+    // Starman: cycle through colours, stop after 10 seconds
+    if (starTimer > 0) {
+        starTimer--;
+        static const QColor colours[] = { Qt::red, Qt::yellow, Qt::green, Qt::cyan };
+        starEffect->setColor(colours[(starTimer / 4) % 4]);
+        if (starTimer == 0)
+            starEffect->setEnabled(false);
+    }
 
     applyGravity();
     move();
@@ -160,6 +175,8 @@ void Player::respawn()
     velocityY = 0;
     onGround = false;
     damageCooldown = 60;
+    starTimer = 0;                  // the Starman ends when Mario dies or the level changes
+    starEffect->setEnabled(false);
 
     show();                         // visible again (hidden after entering the castle)
     facingRight = true;
@@ -176,8 +193,8 @@ void Player::setSpawnPoint(double x, double y)
 
 void Player::takeDamage(int damage)
 {
-    if (damageCooldown > 0 || damage <= 0 || isDead())
-        return;
+    if (damageCooldown > 0 || starTimer > 0 || damage <= 0 || isDead())
+        return;                         // blinking after a hit, or Starman: no damage
 
     if (shape != PlayerShape::SMALL) {
         shrink();                       // Big or Fire Mario: back to small, not hurt
@@ -244,4 +261,10 @@ bool Player::becomeFire()
 void Player::resetShape()
 {
     shape = PlayerShape::SMALL;
+}
+
+void Player::startStar()
+{
+    starTimer = STAR_FRAMES;
+    starEffect->setEnabled(true);
 }

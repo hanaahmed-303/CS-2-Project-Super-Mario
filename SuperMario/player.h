@@ -2,6 +2,7 @@
 #define PLAYER_H
 
 #include "character.h"
+#include <QGraphicsColorizeEffect>
 #include <QPixmap>
 #include <QList>
 
@@ -24,6 +25,9 @@ private:
     double spawnY;
 
     int damageCooldown = 0;
+    int starTimer = 0;                          // frames of Starman left
+    QGraphicsColorizeEffect *starEffect;        // makes Mario flash in colours
+    static const int STAR_FRAMES = 600;         // 10 seconds at 60 frames per second
 
     PlayerShape shape = PlayerShape::SMALL;
 
@@ -72,6 +76,8 @@ public:
     bool isFacingRight() const { return facingRight; }
     bool becomeFire();              // Fire Flower: SMALL or BIG -> FIRE
     void resetShape();              // a new life starts SMALL
+    void startStar();               // Starman: about 10 seconds of invincibility
+    bool isInvincible() const { return starTimer > 0; }
     bool grow();                    // Super Mushroom: SMALL -> BIG (false if already big)
     void shrink();                  // hit while BIG: BIG -> SMALL
 };
