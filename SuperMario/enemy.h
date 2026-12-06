@@ -19,6 +19,7 @@ public:
     virtual void stomp() = 0;                   // Mario jumped on it (each enemy reacts differently)
     virtual void vanish();                      // removed quietly (fell in a pit, hit by a shell)
     virtual bool touchedFromSide(const Character *mario);   // true = handled, Mario is NOT hurt
+    virtual bool canBeStomped() const { return true; }      // false: jumping on it hurts (Piranha Plant)
 
     void patrol();
     void setPatrolRange(double start, double end);
