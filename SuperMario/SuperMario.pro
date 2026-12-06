@@ -22,6 +22,7 @@ SOURCES += \
     goomba.cpp \
     healthbar.cpp \
     hud.cpp \
+    login.cpp \
     fireball.cpp \
     coinpop.cpp \
     effect.cpp \
@@ -52,6 +53,7 @@ HEADERS += \
     goomba.h \
     healthbar.h \
     hud.h \
+    login.h \
     fireball.h \
     coinpop.h \
     effect.h \

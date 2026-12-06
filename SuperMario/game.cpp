@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <utility>
 
-Game::Game(QWidget *parent) : QGraphicsView(parent)
+Game::Game(const QString &playerName, QWidget *parent) : QGraphicsView(parent)
 {
     state = GameState::START_SCREEN;
     scene = new QGraphicsScene(this);
@@ -12,7 +12,7 @@ Game::Game(QWidget *parent) : QGraphicsView(parent)
     levelNumber = 1;
 
     // HUD: score, health bar, lives, level (always on screen)
-    hud = new HUD(scene);
+    hud = new HUD(scene, playerName);     // the logged-in name instead of "MARIO"
 
     // Sound: music + effects
     sound = new SoundManager(this);

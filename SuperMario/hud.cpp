@@ -2,7 +2,7 @@
 #include <QFont>
 #include <QPixmap>
 
-HUD::HUD(QGraphicsScene *scene)
+HUD::HUD(QGraphicsScene *scene, const QString &playerName)
 {
     score = new Score();
     scene->addItem(score);
@@ -10,7 +10,7 @@ HUD::HUD(QGraphicsScene *scene)
     healthBar = new HealthBar();
     scene->addItem(healthBar);
 
-    marioTitle = createText(scene, "MARIO");
+    marioTitle = createText(scene, playerName.toUpper().left(10));   // max 10 letters, like the HUD space
     worldTitle = createText(scene, "WORLD");
     timeTitle  = createText(scene, "TIME");
     livesTitle = createText(scene, "LIVES");

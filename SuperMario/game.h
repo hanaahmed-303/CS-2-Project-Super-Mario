@@ -47,7 +47,7 @@ class Game : public QGraphicsView
     Q_OBJECT
 
 public:
-    explicit Game(QWidget *parent = nullptr);
+    explicit Game(const QString &playerName = "MARIO", QWidget *parent = nullptr);
     void startGame();
     void restartLevel();
     void gameOver();
