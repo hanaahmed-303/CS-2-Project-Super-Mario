@@ -7,7 +7,7 @@
 
 // Small Mario dies when his health runs out; Big Mario (after a Super Mushroom)
 // shrinks back to small when he is hit, instead of losing health.
-enum class PlayerShape { SMALL, BIG };
+enum class PlayerShape { SMALL, BIG, FIRE };   // FIRE = Fire Mario (throws fireballs)
 
 class Player : public Character
 {
@@ -36,6 +36,7 @@ private:
     };
     Frames smallFrames;
     Frames bigFrames;
+    Frames fireFrames;
     QPixmap deadFrame;
     bool facingRight = true;
     int animationCounter = 0;
@@ -68,6 +69,9 @@ public:
     void showClimbPose();           // hugging the flagpole
 
     PlayerShape getShape() const;
+    bool isFacingRight() const { return facingRight; }
+    bool becomeFire();              // Fire Flower: SMALL -> BIG, BIG -> FIRE
+    void resetShape();              // a new life starts SMALL
     bool grow();                    // Super Mushroom: SMALL -> BIG (false if already big)
     void shrink();                  // hit while BIG: BIG -> SMALL
 };
