@@ -83,6 +83,7 @@ private slots:
     void resetGame();
 
 private:
+    QString leaderboardPlayerName;
     QGraphicsScene *scene;
     QTimer *gameTimer;
     void handleInput();
