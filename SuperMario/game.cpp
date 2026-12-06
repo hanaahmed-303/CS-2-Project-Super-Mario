@@ -250,10 +250,12 @@ void Game::gameLoop()
         }
 
         if (player->getBounds().intersects(item->getBounds())) {
-            addPoints(item->collect(), item->scenePos());
+            int collectedPoints = item->collect();
+            if (collectedPoints > 0)
+                addPoints(collectedPoints, item->scenePos());
             if (powerUp) {
                 powerUp->applyTo(player);   // e.g. Mushroom -> Big Mario
-                sound->play("powerup");
+                sound->play(dynamic_cast<OneUpMushroom *>(powerUp) ? "1up" : "powerup");
             } else {
                 sound->play("coin");
                 collectCoin();
@@ -796,6 +798,9 @@ void Game::hitBlockAbove()
                 // A Fire Flower rises out of the block
                 FireFlower *flower = new FireFlower(block->x(), block->y() + 8);
                 level->addCollectible(flower);
+                sound->play("powerup_appears");
+            } else if (block->getContent() == QuestionBlock::Content::OneUp) {
+                level->addCollectible(new OneUpMushroom(block->x(), block->y() + 8));
                 sound->play("powerup_appears");
             } else if (block->getContent() == QuestionBlock::Content::Starman) {
                 // A Starman bounces out of the block

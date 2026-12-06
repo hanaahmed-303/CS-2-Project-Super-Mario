@@ -177,6 +177,9 @@ bool Level::loadFromFile(const QString &path, QString *error)
             case 'U':   // ? block with a Super Mushroom inside
                 obstacle = new QuestionBlock(x, y, QuestionBlock::Content::Mushroom);
                 break;
+            case 'L':   // ? block with a 1-Up Mushroom
+                obstacle = new QuestionBlock(x, y, QuestionBlock::Content::OneUp);
+                break;
             case 's':   // ? block with a Starman
                 obstacle = new QuestionBlock(x, y, QuestionBlock::Content::Starman);
                 break;

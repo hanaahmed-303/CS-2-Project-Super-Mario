@@ -121,3 +121,13 @@ void Starman::applyTo(Player *player)
 {
     player->startStar();
 }
+
+OneUpMushroom::OneUpMushroom(double x, double y)
+    : PowerUp(x, y, QStringLiteral(":/images/oneup.png"))
+{
+}
+
+void OneUpMushroom::applyTo(Player *player)
+{
+    player->addLife();
+}
