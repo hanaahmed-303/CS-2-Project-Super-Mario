@@ -22,6 +22,13 @@ Player::Player(double x, double y, const QString &imagePath)
                         QPixmap(":/images/mario_big_walk2.png"),
                         QPixmap(":/images/mario_big_walk3.png") };
 
+    fireFrames.stand = QPixmap(":/images/mario_fire.png");
+    fireFrames.jump  = QPixmap(":/images/mario_fire_jump.png");
+    fireFrames.climb = QPixmap(":/images/mario_fire_climb.png");
+    fireFrames.walk  = { QPixmap(":/images/mario_fire_walk1.png"),
+                         QPixmap(":/images/mario_fire_walk2.png"),
+                         QPixmap(":/images/mario_fire_walk3.png") };
+
     deadFrame = QPixmap(":/images/mario_dead.png");
 }
 
@@ -144,14 +151,16 @@ void Player::resetLives()
 
 void Player::respawn()
 {
-    setPos(spawnX, spawnY);
+    // Big and Fire Mario keep their shape in the next level (like the original);
+    // they are 2 tiles tall, so start one tile higher to stand on the ground
+    double tallerBy = (shape == PlayerShape::SMALL) ? 0 : smallFrames.stand.height();
+    setPos(spawnX, spawnY - tallerBy);
     health = maxHealth;
     velocityX = 0;
     velocityY = 0;
     onGround = false;
     damageCooldown = 60;
 
-    shape = PlayerShape::SMALL;     // a new life starts small
     show();                         // visible again (hidden after entering the castle)
     facingRight = true;
     animationCounter = 0;
@@ -170,8 +179,8 @@ void Player::takeDamage(int damage)
     if (damageCooldown > 0 || damage <= 0 || isDead())
         return;
 
-    if (shape == PlayerShape::BIG) {
-        shrink();                       // the mushroom protects him once
+    if (shape != PlayerShape::SMALL) {
+        shrink();                       // Big or Fire Mario: back to small, not hurt
         return;
     }
 
@@ -186,7 +195,11 @@ void Player::addLife()
 
 const Player::Frames &Player::frames() const
 {
-    return shape == PlayerShape::BIG ? bigFrames : smallFrames;
+    switch (shape) {
+    case PlayerShape::BIG:  return bigFrames;
+    case PlayerShape::FIRE: return fireFrames;
+    default:                return smallFrames;
+    }
 }
 
 PlayerShape Player::getShape() const
@@ -196,7 +209,7 @@ PlayerShape Player::getShape() const
 
 bool Player::grow()
 {
-    if (shape == PlayerShape::BIG)
+    if (shape != PlayerShape::SMALL)
         return false;
 
     shape = PlayerShape::BIG;
@@ -214,4 +227,21 @@ void Player::shrink()
     setY(y() + smallFrames.stand.height());    // shrink downwards: feet stay on the ground
     showFrame(frames().stand);
     damageCooldown = 120;                       // 2 seconds of blinking invincibility
+}
+
+bool Player::becomeFire()
+{
+    if (shape == PlayerShape::FIRE)
+        return false;
+    if (shape == PlayerShape::SMALL)
+        grow();                         // small Mario grows first (feet stay on the ground)
+
+    shape = PlayerShape::FIRE;          // same size as Big Mario, new colours
+    showFrame(frames().stand);
+    return true;
+}
+
+void Player::resetShape()
+{
+    shape = PlayerShape::SMALL;
 }

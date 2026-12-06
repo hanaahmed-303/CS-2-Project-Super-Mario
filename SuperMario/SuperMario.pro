@@ -22,6 +22,7 @@ SOURCES += \
     goomba.cpp \
     healthbar.cpp \
     hud.cpp \
+    fireball.cpp \
     coinpop.cpp \
     effect.cpp \
     levelintroscreen.cpp \
@@ -51,6 +52,7 @@ HEADERS += \
     goomba.h \
     healthbar.h \
     hud.h \
+    fireball.h \
     coinpop.h \
     effect.h \
     levelintroscreen.h \

@@ -147,6 +147,9 @@ bool Level::loadFromFile(const QString &path, QString *error)
             case 'U':   // ? block with a Super Mushroom inside
                 obstacle = new QuestionBlock(x, y, QuestionBlock::Content::Mushroom);
                 break;
+            case 'f':   // ? block with a Fire Flower
+                obstacle = new QuestionBlock(x, y, QuestionBlock::Content::FireFlower);
+                break;
             case 'P': {
                 // Look at the neighbouring tiles to know which piece of the pipe this is
                 const bool pipeAbove = row > 0 && column < rows[row - 1].size()

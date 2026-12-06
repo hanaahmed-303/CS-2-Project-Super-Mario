@@ -216,6 +216,9 @@ void Game::gameLoop()
         }
     }
 
+    // Fireballs: fly, bounce, knock out enemies
+    updateFireballs();
+
     // Collectibles: coins and power-ups
     for (Collectible *item : level->getCollectibles()) {
         if (item->isCollected() || !item->isVisible())
@@ -241,8 +244,31 @@ void Game::gameLoop()
         }
     }
 
+    // Two power-ups sliding into each other both turn around (like Goombas),
+    // so two mushrooms never end up on top of each other
+    const QList<Collectible *> &items = level->getCollectibles();
+    for (int i = 0; i < items.size(); ++i) {
+        PowerUp *a = dynamic_cast<PowerUp *>(items[i]);
+        if (!a || a->isCollected() || !a->isVisible() || a->isEmerging())
+            continue;
+        for (int j = i + 1; j < items.size(); ++j) {
+            PowerUp *b = dynamic_cast<PowerUp *>(items[j]);
+            if (!b || b->isCollected() || !b->isVisible() || b->isEmerging())
+                continue;
+            if (!a->getBounds().intersects(b->getBounds()))
+                continue;
+            bool aIsLeft = a->x() < b->x();
+            bool approaching = (aIsLeft && a->getVelocityX() > b->getVelocityX()) ||
+                               (!aIsLeft && a->getVelocityX() < b->getVelocityX());
+            if (approaching) {
+                a->reverseDirection();
+                b->reverseDirection();
+            }
+        }
+    }
+
     // Big Mario was hit and shrank this frame
-    if (shapeBefore == PlayerShape::BIG && player->getShape() == PlayerShape::SMALL)
+    if (shapeBefore != PlayerShape::SMALL && player->getShape() == PlayerShape::SMALL)
         sound->play("powerdown");
 
     // Flag: touching it finishes the level
@@ -281,6 +307,13 @@ void Game::keyPressEvent(QKeyEvent *event)
     // P pauses / continues (only while playing)
     if (event->key() == Qt::Key_P) {
         togglePause();
+        return;
+    }
+
+    // X: Fire Mario throws a fireball (one per key press)
+    if (event->key() == Qt::Key_X) {
+        if (state == GameState::PLAYING)
+            shootFireball();
         return;
     }
 
@@ -420,6 +453,7 @@ void Game::continueAfterDeath()
         return;
     }
 
+    player->resetShape();   // a new life starts small
     restartLevel();     // rebuild the level, Mario back at the start
     showLevelIntro();   // WORLD 1-1  Mario x 2, then play again
 }
@@ -473,6 +507,7 @@ void Game::resetGame()
     levelNumber = 1;
     hud->getScore()->reset();   // the ONLY place the score is reset
     player->resetLives();
+    player->resetShape();
 
     loadLevel(levelNumber);     // rebuild Level 1 from scratch
     showLevelIntro();           // WORLD 1-1, then play
@@ -535,6 +570,65 @@ void Game::clearEnemies()
 {
     qDeleteAll(enemies);   // delete every enemy (also removes it from the scene)
     enemies.clear();       // empty the list
+    clearFireballs();
+}
+
+void Game::shootFireball()
+{
+    if (player->getShape() != PlayerShape::FIRE || fireballs.size() >= MAX_FIREBALLS)
+        return;
+
+    // Starts at Mario's hand, flying the way he is facing
+    int direction = player->isFacingRight() ? 1 : -1;
+    QRectF mario = player->getBounds();
+    double x = direction > 0 ? mario.right() : mario.left() - 16;
+    Fireball *fireball = new Fireball(x, mario.top() + 16, direction);
+    scene->addItem(fireball);
+    fireballs.append(fireball);
+    sound->play("fireball");
+}
+
+void Game::updateFireballs()
+{
+    double screenLeft = camera->getLeft();
+    double screenRight = screenLeft + WINDOW_WIDTH;
+
+    for (Fireball *fireball : std::as_const(fireballs)) {
+        fireball->move(level->getObstacles(), level->getBounds().bottom());
+
+        // Left the screen
+        if (fireball->x() < screenLeft - 32 || fireball->x() > screenRight + 32)
+            fireball->finish();
+        if (fireball->isFinished())
+            continue;
+
+        // Hit an enemy: it is knocked out (any enemy: Goomba, Koopa...)
+        for (Enemy *enemy : std::as_const(enemies)) {
+            if (enemy->isDead() || !enemy->isVisible())
+                continue;
+            if (fireball->getBounds().intersects(enemy->getBounds())) {
+                enemy->vanish();
+                addPoints(100, enemy->pos() + QPointF(0, -16));
+                sound->play("kick");
+                fireball->finish();
+                break;
+            }
+        }
+    }
+
+    // Remove the finished ones
+    for (int i = fireballs.size() - 1; i >= 0; --i) {
+        if (fireballs[i]->isFinished()) {
+            delete fireballs[i];
+            fireballs.removeAt(i);
+        }
+    }
+}
+
+void Game::clearFireballs()
+{
+    qDeleteAll(fireballs);
+    fireballs.clear();
 }
 
 void Game::levelComplete()
@@ -673,7 +767,12 @@ void Game::hitBlockAbove()
         Brick *brick = dynamic_cast<Brick *>(obstacle);
 
         if (block && block->hit()) {
-            if (block->getContent() == QuestionBlock::Content::Mushroom) {
+            if (block->getContent() == QuestionBlock::Content::FireFlower) {
+                // A Fire Flower rises out of the block
+                FireFlower *flower = new FireFlower(block->x(), block->y() + 8);
+                level->addCollectible(flower);
+                sound->play("powerup_appears");
+            } else if (block->getContent() == QuestionBlock::Content::Mushroom) {
                 // A Super Mushroom rises out of the block (block bounced up 8 px)
                 Mushroom *mushroom = new Mushroom(block->x(), block->y() + 8);
                 level->addCollectible(mushroom);
@@ -685,7 +784,7 @@ void Game::hitBlockAbove()
                 addPoints(200, block->scenePos() + QPointF(4, -28));
                 collectCoin();
             }
-        } else if (brick && player->getShape() == PlayerShape::BIG) {
+        } else if (brick && player->getShape() != PlayerShape::SMALL) {   // Big or Fire Mario
             brokenBrick = brick;        // break it after the loop (we're reading the list)
         } else if (brick) {
             brick->bump();              // small Mario: it only bounces

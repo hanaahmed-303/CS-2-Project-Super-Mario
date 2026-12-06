@@ -55,6 +55,17 @@
         <file>images/mario_big_walk3.png</file>
         <file>images/mario_big_jump.png</file>
         <file>images/mushroom.png</file>
+        <file>images/fire_flower.png</file>
+        <file>images/fireball1.png</file>
+        <file>images/fireball2.png</file>
+        <file>images/fireball3.png</file>
+        <file>images/fireball4.png</file>
+        <file>images/mario_fire.png</file>
+        <file>images/mario_fire_walk1.png</file>
+        <file>images/mario_fire_walk2.png</file>
+        <file>images/mario_fire_walk3.png</file>
+        <file>images/mario_fire_jump.png</file>
+        <file>images/mario_fire_climb.png</file>
         <file>images/question.png</file>
         <file>images/used_block.png</file>
         <file>sounds/theme.mp3</file>
@@ -66,6 +77,7 @@
         <file>sounds/gameover.wav</file>
         <file>sounds/flagpole.wav</file>
         <file>sounds/bump.wav</file>
+        <file>sounds/fireball.wav</file>
         <file>sounds/pause.wav</file>
         <file>sounds/brick.wav</file>
         <file>sounds/beep.wav</file>

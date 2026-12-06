@@ -86,3 +86,14 @@ void Mushroom::applyTo(Player *player)
 {
     player->grow();
 }
+
+FireFlower::FireFlower(double x, double y)
+    : PowerUp(x, y, QStringLiteral(":/images/fire_flower.png"))
+{
+    velocityX = 0;              // stays on top of its block
+}
+
+void FireFlower::applyTo(Player *player)
+{
+    player->becomeFire();
+}
