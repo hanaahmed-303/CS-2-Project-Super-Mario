@@ -14,7 +14,7 @@
 class HUD
 {
 public:
-    HUD(QGraphicsScene *scene);
+    HUD(QGraphicsScene *scene, const QString &playerName = "MARIO");
 
     void refresh(int health, int maxHealth, int lives, int level,
                  int coins = 0, int time = 0);
