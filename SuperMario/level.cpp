@@ -90,6 +90,7 @@ bool Level::loadFromFile(const QString &path, QString *error)
     QList<Collectible *> newCollectibles;
     QList<QPointF> newEnemySpawns;
     QList<QPointF> newKoopaSpawns;
+    QList<QPointF> newPiranhaSpawns;
     QList<QPointF> newBlueGoombaSpawns;
     QList<SceneryItem> scenery;
     double newCastleDoorX = -1;
@@ -217,6 +218,9 @@ bool Level::loadFromFile(const QString &path, QString *error)
             case 'g':   // blue (underground) Goomba
                 newBlueGoombaSpawns.append(QPointF(x, y));
                 break;
+            case 'p':   // Piranha Plant: written just above the left half of its pipe
+                newPiranhaSpawns.append(QPointF(x, y + TILE_SIZE));
+                break;
             case 'T':   // Koopa Troopa
                 newKoopaSpawns.append(QPointF(x, y));
                 break;
@@ -260,6 +264,7 @@ bool Level::loadFromFile(const QString &path, QString *error)
     playerSpawn = newSpawn;
     enemySpawns = std::move(newEnemySpawns);
     koopaSpawns = std::move(newKoopaSpawns);
+    piranhaSpawns = std::move(newPiranhaSpawns);
     blueGoombaSpawns = std::move(newBlueGoombaSpawns);
     obstacles = std::move(newObstacles);
     collectibles = std::move(newCollectibles);

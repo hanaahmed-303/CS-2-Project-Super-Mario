@@ -18,6 +18,7 @@
 #include "collisionmanager.h"
 #include "goomba.h"
 #include "koopa.h"
+#include "piranhaplant.h"
 #include "collectible.h"
 #include "flag.h"
 #include "soundmanager.h"
