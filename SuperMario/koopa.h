@@ -20,7 +20,7 @@ public:
 
     bool isSlidingShell() const { return state == State::Sliding; }
 
-private:
+protected:      // protected (not private): the Paratroopa (a Koopa with wings) uses them
     enum class State { Walking, Shell, Sliding };
     State state = State::Walking;
 
