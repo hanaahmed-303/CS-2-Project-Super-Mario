@@ -54,3 +54,8 @@ void Enemy::speedUp(double factor)
     patrolSpeed *= factor;
     velocityX = patrolSpeed * direction;
 }
+
+void Enemy::setContactDamage(int damage)
+{
+    contactDamage = damage;
+}
