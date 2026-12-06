@@ -7,6 +7,17 @@
 #include <QPointer>
 
 class Collectible;
+
+// A pipe Mario can travel through (World 1-2's hidden coin room):
+// stand on it and press Down, or walk into a sideways pipe pressing Right.
+struct PipeLink
+{
+    enum class Direction { Down, Right };
+    QRectF entrance;        // the top of the pipe, or the mouth of a sideways pipe
+    Direction direction;
+    QPointF exit;           // where Mario's feet come out
+};
+
 class Flag;
 class Obstacle;
 
@@ -35,6 +46,7 @@ public:
     void addCollectible(Collectible *item);    // e.g. a mushroom coming out of a ? block
     Flag *getFlag() const { return root ? flag : nullptr; }
     double getCastleDoorX() const { return castleDoorX; }   // where Mario enters the castle
+    const QList<PipeLink> &getPipeLinks() const { return pipeLinks; }
 
 private:
     QPointer<QGraphicsScene> scene;
@@ -48,6 +60,7 @@ private:
     QList<Collectible *> collectibles;
     Flag *flag = nullptr;
     double castleDoorX = -1;
+    QList<PipeLink> pipeLinks;      // '@warp' lines in the map
 };
 
 #endif

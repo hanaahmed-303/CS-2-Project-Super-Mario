@@ -38,20 +38,42 @@ bool Level::loadFromFile(const QString &path, QString *error)
 
     // Optional header lines at the top of the map, starting with '@':
     //   @background black   -> black background (underground, World 1-2)
-    //   @sky 160            -> from column 160 on, blue sky again (outside)
+    //   @sky 160 195        -> columns 160 to 194 are outside (blue sky); without
+    //                          the second number: until the end of the level
+    //   @warp 103 14 down 196 6
+    //                       -> pipe link: entering at column 103, row 14 (down or right)
+    //                          brings Mario out with his feet at column 196, row 6
     QTextStream input(&file);
     QStringList rows;
     int columns = 0;
     QColor backgroundColor(92, 148, 252);       // sky blue by default
     int skyColumn = -1;
+    int skyEndColumn = -1;
+    QList<PipeLink> newPipeLinks;
     while (!input.atEnd()) {
         const QString row = input.readLine();
         if (row.startsWith('@')) {
             const QStringList words = row.mid(1).split(' ', Qt::SkipEmptyParts);
             if (words.size() == 2 && words[0] == "background" && words[1] == "black")
                 backgroundColor = Qt::black;
-            else if (words.size() == 2 && words[0] == "sky")
+            else if ((words.size() == 2 || words.size() == 3) && words[0] == "sky") {
                 skyColumn = words[1].toInt();
+                skyEndColumn = words.size() == 3 ? words[2].toInt() : -1;
+            }
+            else if (words.size() == 6 && words[0] == "warp"
+                     && (words[3] == "down" || words[3] == "right")) {
+                PipeLink link;
+                const int col = words[1].toInt(), r = words[2].toInt();
+                if (words[3] == "down") {       // top of a pipe: 2 tiles wide
+                    link.direction = PipeLink::Direction::Down;
+                    link.entrance = QRectF(col * TILE_SIZE, r * TILE_SIZE, 2 * TILE_SIZE, TILE_SIZE);
+                } else {                        // mouth of a sideways pipe: 2 tiles tall
+                    link.direction = PipeLink::Direction::Right;
+                    link.entrance = QRectF(col * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, 2 * TILE_SIZE);
+                }
+                link.exit = QPointF(words[4].toInt() * TILE_SIZE, words[5].toInt() * TILE_SIZE);
+                newPipeLinks.append(link);
+            }
             else
                 return fail(QStringLiteral("Unknown header line: %1").arg(row));
             continue;
@@ -100,6 +122,14 @@ bool Level::loadFromFile(const QString &path, QString *error)
                 break;
             case 'h':
                 obstacle = new HardBlock(x, y, QStringLiteral(":/images/hard_block_underground.png"));
+                break;
+            // Invisible solid tile: under pictures that are only scenery (the coin room's pipe)
+            case 'X':
+                obstacle = new HardBlock(x, y, QStringLiteral(":/images/invisible.png"));
+                break;
+            case 'Z':   // the coin room's exit pipe: picture + invisible solid tile
+                scenery.append({QStringLiteral(":/images/pipe_room_exit.png"), QPointF(x, y + TILE_SIZE)});
+                obstacle = new HardBlock(x, y, QStringLiteral(":/images/invisible.png"));
                 break;
             case 'H':
                 obstacle = new HardBlock(x, y);
@@ -216,7 +246,8 @@ bool Level::loadFromFile(const QString &path, QString *error)
 
     const QSize size(columns * TILE_SIZE, rows.size() * TILE_SIZE);
     new Background(size, scenery, backgroundColor,
-                   skyColumn >= 0 ? skyColumn * TILE_SIZE : -1, newRoot.get());
+                   skyColumn >= 0 ? skyColumn * TILE_SIZE : -1,
+                   skyEndColumn >= 0 ? skyEndColumn * TILE_SIZE : -1, newRoot.get());
 
     delete root.data();
     root = newRoot.release();
@@ -230,6 +261,7 @@ bool Level::loadFromFile(const QString &path, QString *error)
     obstacles = std::move(newObstacles);
     collectibles = std::move(newCollectibles);
     flag = newFlag;
+    pipeLinks = std::move(newPipeLinks);
     castleDoorX = newCastleDoorX >= 0 ? newCastleDoorX : newFlag->x() + 6 * TILE_SIZE;
     if (error)
         error->clear();
