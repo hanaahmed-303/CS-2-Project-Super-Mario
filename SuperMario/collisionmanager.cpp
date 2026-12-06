@@ -129,7 +129,8 @@ bool CollisionManager::checkEnemyCollision(
     if(!playerBounds.intersects(enemyBounds))
         return false;
 
-    if(player->getVelocityY() > 0 &&
+    if(enemy->canBeStomped() &&
+        player->getVelocityY() > 0 &&
         previousBounds.bottom() <= enemyBounds.top())
     {
         enemy->stomp();

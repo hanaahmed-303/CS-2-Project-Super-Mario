@@ -143,6 +143,12 @@ void Game::gameLoop()
         if (enemy->x() > screenRight + 32)
             continue;                       // still waiting off-screen
 
+        // A Piranha Plant stays in its pipe while Mario is right next to it
+        if (PiranhaPlant *plant = dynamic_cast<PiranhaPlant *>(enemy)) {
+            double distance = std::abs(player->getBounds().center().x() - (plant->x() + 16));
+            plant->setMarioNearby(distance < 56);
+        }
+
         QRectF enemyPrevious = enemy->getBounds();
         enemy->update();
 
@@ -582,6 +588,13 @@ void Game::spawnEnemies()
         goomba->setZValue(5);
         scene->addItem(goomba);
         enemies.append(goomba);
+    }
+
+    for (const QPointF &pos : level->getPiranhaSpawns()) {
+        PiranhaPlant *plant = new PiranhaPlant(pos.x(), pos.y());
+        plant->setZValue(5);
+        scene->addItem(plant);
+        enemies.append(plant);
     }
 
     for (const QPointF &pos : level->getKoopaSpawns()) {
