@@ -1,6 +1,7 @@
 #include "game.h"
 #include <algorithm>
 #include <utility>
+#include <cmath>
 
 Game::Game(const QString &playerName, QWidget *parent) : QGraphicsView(parent)
 {
@@ -96,6 +97,10 @@ void Game::gameLoop()
         updateTimeBonus();
         return;
     }
+    if (state == GameState::PIPE_TRAVEL) {
+        updatePipeTravel();
+        return;
+    }
 
     if (state != GameState::PLAYING)
         return;
@@ -113,6 +118,10 @@ void Game::gameLoop()
     // 3. Collisions with the level (Mohamed's CollisionManager)
     double speedYBefore = player->getVelocityY();
     CollisionManager::resolveObstacles(player, previousBounds, level->getObstacles());
+
+    // Down on a pipe / Right into a sideways pipe: travel through it
+    if (checkPipeEntry())
+        return;
 
     // Mario was going up and the collision stopped him -> he hit a block with his head
     if (speedYBefore < 0 && player->getVelocityY() == 0)
@@ -845,4 +854,68 @@ void Game::collectCoin()
         player->addLife();
         sound->play("1up");
     }
+}
+
+bool Game::checkPipeEntry()
+{
+    if (!player->isOnGround())
+        return false;
+
+    bool down  = keysPressed.contains(Qt::Key_Down)  || keysPressed.contains(Qt::Key_S);
+    bool right = keysPressed.contains(Qt::Key_Right) || keysPressed.contains(Qt::Key_D);
+    QRectF mario = player->getBounds();
+
+    for (const PipeLink &link : level->getPipeLinks()) {
+        bool enter = false;
+
+        if (link.direction == PipeLink::Direction::Down && down) {
+            // Standing on top of the pipe, with his middle over it
+            enter = std::abs(mario.bottom() - link.entrance.top()) < 2 &&
+                    mario.center().x() > link.entrance.left() &&
+                    mario.center().x() < link.entrance.right();
+        }
+        else if (link.direction == PipeLink::Direction::Right && right) {
+            // Pushing against the mouth of a sideways pipe
+            enter = mario.right() >= link.entrance.left() - 2 &&
+                    mario.right() <= link.entrance.left() + 8 &&
+                    mario.bottom() > link.entrance.top() &&
+                    mario.top() < link.entrance.bottom();
+        }
+
+        if (enter) {
+            activeLink = link;
+            warpFrames = 0;
+            state = GameState::PIPE_TRAVEL;     // only the pipe animation runs now
+            keysPressed.clear();
+            player->stopMoving();
+            player->setVelocityY(0);
+            sound->play("pipe");
+            return true;
+        }
+    }
+    return false;
+}
+
+void Game::updatePipeTravel()
+{
+    const int GO_IN_FRAMES = 40;
+    warpFrames++;
+
+    // Slowly go into the pipe (down, or to the right) and fade away
+    if (activeLink.direction == PipeLink::Direction::Down)
+        player->moveBy(0, 1);
+    else
+        player->moveBy(1, 0);
+    player->setOpacity(1.0 - double(warpFrames) / GO_IN_FRAMES);
+
+    if (warpFrames < GO_IN_FRAMES)
+        return;
+
+    // Come out at the other end, standing on the exit
+    player->setPos(activeLink.exit.x(),
+                   activeLink.exit.y() - player->boundingRect().height());
+    player->setOpacity(1.0);
+    camera->jumpTo(activeLink.exit.x());
+    updateCamera();
+    state = GameState::PLAYING;
 }

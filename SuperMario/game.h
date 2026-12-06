@@ -39,7 +39,8 @@ enum class GameState {
     TIME_BONUS,         // leftover TIME turns into points
     LEVEL_COMPLETE,
     GAME_OVER,
-    VICTORY
+    VICTORY,
+    PIPE_TRAVEL         // Mario going into a pipe
 };
 
 class Game : public QGraphicsView
@@ -95,6 +96,8 @@ private:
     void addPoints(int points, const QPointF &where);
     void hitBlockAbove();
     void togglePause();
+    bool checkPipeEntry();
+    void updatePipeTravel();
     void shootFireball();
     void updateFireballs();
     void clearFireballs();
@@ -122,6 +125,8 @@ private:
     Level *level = nullptr;
     QList<Enemy *> enemies;     // Goombas and Koopas together (polymorphism)
     QList<Fireball *> fireballs;    // Fire Mario's fireballs on screen
+    PipeLink activeLink;            // the pipe Mario is travelling through
+    int warpFrames = 0;             // frames since he started going in
     double deathVelocity = 0;   // Mario's vertical speed during the death animation
     int deathFrames = 0;        // frames since the death animation started
 };
