@@ -56,6 +56,8 @@
         <file>images/mario_big_jump.png</file>
         <file>images/mushroom.png</file>
         <file>images/fire_flower.png</file>
+        <file>images/pipe_room_exit.png</file>
+        <file>images/invisible.png</file>
         <file>images/star.png</file>
         <file>images/star2.png</file>
         <file>images/fireball1.png</file>
@@ -79,6 +81,7 @@
         <file>sounds/gameover.wav</file>
         <file>sounds/flagpole.wav</file>
         <file>sounds/bump.wav</file>
+        <file>sounds/pipe.wav</file>
         <file>sounds/fireball.wav</file>
         <file>sounds/pause.wav</file>
         <file>sounds/brick.wav</file>

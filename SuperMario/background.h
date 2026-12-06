@@ -18,10 +18,11 @@ class Background : public QGraphicsPixmapItem
 {
 public:
     // color:     sky blue by default, black underground
-    // skyStartX: an underground level can come back outside: blue sky from this x on
+    // skyStartX..skyEndX: part of an underground level that is outside (blue sky)
+    //                     (skyEndX = -1: until the end of the level)
     Background(const QSize &size, const QList<SceneryItem> &scenery,
                const QColor &color = QColor(92, 148, 252), int skyStartX = -1,
-               QGraphicsItem *parent = nullptr);
+               int skyEndX = -1, QGraphicsItem *parent = nullptr);
 };
 
 #endif
