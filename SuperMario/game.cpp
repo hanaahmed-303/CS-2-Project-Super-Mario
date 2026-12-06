@@ -597,6 +597,13 @@ void Game::spawnEnemies()
         enemies.append(plant);
     }
 
+    for (const QPointF &pos : level->getParatroopaSpawns()) {
+        Paratroopa *paratroopa = new Paratroopa(pos.x(), pos.y());
+        paratroopa->setZValue(5);
+        scene->addItem(paratroopa);
+        enemies.append(paratroopa);
+    }
+
     for (const QPointF &pos : level->getKoopaSpawns()) {
         Koopa *koopa = new Koopa(pos.x(), pos.y());
         koopa->setZValue(5);

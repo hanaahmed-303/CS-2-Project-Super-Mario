@@ -39,6 +39,7 @@ public:
     QPointF getPlayerSpawn() const { return playerSpawn; }
     const QList<QPointF> &getEnemySpawns() const { return enemySpawns; }
     const QList<QPointF> &getKoopaSpawns() const { return koopaSpawns; }
+    const QList<QPointF> &getParatroopaSpawns() const { return paratroopaSpawns; }
     const QList<QPointF> &getPiranhaSpawns() const { return piranhaSpawns; }
     const QList<QPointF> &getBlueGoombaSpawns() const { return blueGoombaSpawns; }
     const QList<Obstacle *> &getObstacles() const;
@@ -56,6 +57,7 @@ private:
     QPointF playerSpawn;
     QList<QPointF> enemySpawns;
     QList<QPointF> koopaSpawns;
+    QList<QPointF> paratroopaSpawns;    // 'y' in the map
     QList<QPointF> piranhaSpawns;       // 'p' above a pipe: top-left corner of that pipe
     QList<QPointF> blueGoombaSpawns;    // 'g' in the map (underground Goombas)
     QList<Obstacle *> obstacles;
