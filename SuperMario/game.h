@@ -26,6 +26,7 @@
 #include "powerup.h"
 #include "effect.h"
 #include "coinpop.h"
+#include "fireball.h"
 
 enum class GameState {
     START_SCREEN,
@@ -58,6 +59,7 @@ public:
     static const int WINDOW_HEIGHT = 600;
     static const int FRAME_MS      = 16;
     static const int MAX_LEVELS = 3;
+    static const int MAX_FIREBALLS = 2;  // like the original: 2 on screen at a time
     static const int INTRO_MS = 2500;   // how long WORLD 1-1 stays on screen
     static constexpr int LEVEL_TIME[MAX_LEVELS] = {400, 400, 300};   // starting TIME of each level, like the original
     static constexpr double ENEMY_SPEED[MAX_LEVELS] = {1.0, 1.2, 1.4}; // enemies get faster: increasing difficulty
@@ -90,6 +92,9 @@ private:
     void addPoints(int points, const QPointF &where);
     void hitBlockAbove();
     void togglePause();
+    void shootFireball();
+    void updateFireballs();
+    void clearFireballs();
     void breakBrick(Brick *brick);
     void collectCoin();
     void updateDeathAnimation();
@@ -113,6 +118,7 @@ private:
     Player *player;
     Level *level = nullptr;
     QList<Enemy *> enemies;     // Goombas and Koopas together (polymorphism)
+    QList<Fireball *> fireballs;    // Fire Mario's fireballs on screen
     double deathVelocity = 0;   // Mario's vertical speed during the death animation
     int deathFrames = 0;        // frames since the death animation started
 };
