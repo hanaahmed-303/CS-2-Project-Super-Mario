@@ -39,4 +39,16 @@ private:
     int points() const override { return 1000; }
 };
 
+// The Fire Flower: Big Mario becomes Fire Mario (small Mario becomes big).
+// It comes out of a ? block like the mushroom but does not slide away.
+class FireFlower : public PowerUp
+{
+public:
+    FireFlower(double x, double y);
+    void applyTo(Player *player) override;
+
+private:
+    int points() const override { return 1000; }
+};
+
 #endif // POWERUP_H
